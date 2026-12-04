@@ -4,9 +4,9 @@ package main
 import (
 	"os"
 
-	"github.com/Denas30/devboard/internal/domain/handler"
-	"github.com/Denas30/devboard/internal/domain/logger"
-	"github.com/Denas30/devboard/internal/domain/middlewares"
+	"github.com/Denas30/devboard/internal/handler"
+	"github.com/Denas30/devboard/internal/logger"
+	"github.com/Denas30/devboard/internal/middlewares"
 	"github.com/Denas30/devboard/internal/server"
 )
 
