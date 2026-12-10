@@ -20,6 +20,14 @@ type healthResponse struct {
 	Version string `json:"version"`
 }
 
+// HealthHandler verifica que el servidor este funcionando
+//
+// @Summary Health check
+// @Description verifica que el servidor esta corriendo y respondiendo
+// @Tags system
+// @Produce json
+// @Success 200 {object} healthResponse
+// @Router /health [get]
 func (handler *HealthHandler) ServeHTTP(writer http.ResponseWriter, _ *http.Request) {
 	resp := healthResponse{
 		Status:  "ok",

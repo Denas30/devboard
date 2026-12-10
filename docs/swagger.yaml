@@ -1,0 +1,31 @@
+basePath: /
+definitions:
+  handler.healthResponse:
+    properties:
+      status:
+        type: string
+      version:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: Soporte Devboard Daniel Navarro
+  description: API REST para gestión de proyectos
+  title: Devboard API
+  version: "1.0"
+paths:
+  /health:
+    get:
+      description: verifica que el servidor esta corriendo y respondiendo
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.healthResponse'
+      summary: Health check
+      tags:
+      - system
+swagger: "2.0"

@@ -4,12 +4,20 @@ package main
 import (
 	"os"
 
+	_ "github.com/Denas30/devboard/docs"
 	"github.com/Denas30/devboard/internal/handler"
 	"github.com/Denas30/devboard/internal/logger"
 	"github.com/Denas30/devboard/internal/middlewares"
 	"github.com/Denas30/devboard/internal/server"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
+// @title Devboard API
+// @version 1.0
+// @description API REST para gestión de proyectos
+// @contact.name Soporte Devboard Daniel Navarro
+// @host localhost:8080
+// @BasePath /
 func main() {
 
 	// logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
@@ -24,6 +32,7 @@ func main() {
 	srv.Use(middlewares.Logger(logger))
 	healthHander := handler.NewHealthHandler()
 
+	srv.RegisterRoutes("GET /docs/", httpSwagger.WrapHandler)
 	srv.RegisterRoutes("GET /health", healthHander)
 
 	// Ruta temporal para probar Recovery

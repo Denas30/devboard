@@ -4,7 +4,7 @@ MAIN_PATH=./cmd/api
 MIGRATE_PATH=./migrations
 DB_URL=postgresql://postgres:password@localhost:5432/devboard?sslmode=disable
 
-.PHONY: run build test lint migrate-up migrate-down generate tidy help docker-up docker-down docker-logs
+.PHONY: run build test lint migrate-up migrate-down generate tidy help docker-up docker-down docker-logs docs
 
 ## run: correr la aplicación
 run:
@@ -54,3 +54,7 @@ docker-down:
 ## docker-logs: ver logs de todos los servicios
 docker-logs:
 	docker compose logs -f
+
+## docs: generar documentación OpenAPI con swaggo
+docs:
+	swag init -g main.go -d cmd/api,internal/handler,internal/domain -o docs
