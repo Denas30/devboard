@@ -9,6 +9,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/Denas30/devboard/internal/middlewares"
 )
 
 // Server struct
@@ -19,23 +21,29 @@ type Server struct {
 }
 
 // New creates a new server
-func New(addr string, logger *slog.Logger) *Server {
-	mux := http.NewServeMux() // Enrutador
+func New(addr string, opts ...Option) *Server {
+	cfg := deafaultConfig()
+
+	for _, opt := range opts {
+		opt(&cfg)
+	}
+
+	mux := http.NewServeMux() // Enrutador HTTP
 
 	httpServer := &http.Server{
 		Addr:    addr,
 		Handler: mux,
 
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
-		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       cfg.readTimeout,
+		WriteTimeout:      cfg.writeTimeout,
+		IdleTimeout:       cfg.idleTimeout,
+		ReadHeaderTimeout: cfg.readHeaderTimeout,
 	}
 
 	return &Server{
 		httpServer: httpServer,
 		mux:        mux,
-		logger:     logger,
+		logger:     cfg.logger,
 	}
 }
 
@@ -86,4 +94,9 @@ func (server *Server) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 // Use envuelve el manejador del servidor con el middleware indicado.
 func (server *Server) Use(middleware func(http.Handler) http.Handler) {
 	server.httpServer.Handler = middleware(server.httpServer.Handler)
+}
+
+// UseChain envia todos los middlewaresParams
+func (server *Server) UseChain(middlewaresParams ...middlewares.Middleware) {
+	server.httpServer.Handler = middlewares.Chain(server.httpServer.Handler, middlewaresParams...)
 }

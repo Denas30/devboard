@@ -8,7 +8,11 @@ DB_URL=postgresql://postgres:password@localhost:5432/devboard?sslmode=disable
 
 ## run: correr la aplicación
 run:
-	go run $(MAIN_PATH)/main.go
+ifeq ($(OS),Windows_NT)
+	powershell -NoProfile -Command "[Environment]::SetEnvironmentVariable('GO_ENV', 'production'); go run $(MAIN_PATH)/main.go"
+else
+	GO_ENV=production go run $(MAIN_PATH)/main.go
+endif
 
 ## build: compilar el binario
 build:
@@ -57,4 +61,4 @@ docker-logs:
 
 ## docs: generar documentación OpenAPI con swaggo
 docs:
-	swag init -g main.go -d cmd/api,internal/handler,internal/domain -o docs
+	swag init -g main.go -d cmd/api,internal/handler,internal/domain,internal/validator -o docs
