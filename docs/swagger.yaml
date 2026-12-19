@@ -1,5 +1,26 @@
 basePath: /
 definitions:
+  domain.TaskStatus:
+    enum:
+    - todo
+    - in_progress
+    - done
+    type: string
+    x-enum-varnames:
+    - TaskStatusTodo
+    - TaskStatusInProgress
+    - TaskStatusDone
+  handler.PaginatedResponse-handler_taskResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.taskResponse'
+        type: array
+      has_more:
+        type: boolean
+      next_cursor:
+        type: string
+    type: object
   handler.ProblemDetails:
     properties:
       detail:
@@ -16,6 +37,13 @@ definitions:
         type: string
       type:
         type: string
+    type: object
+  handler.assignTaskRequest:
+    properties:
+      assignee_id:
+        type: string
+    required:
+    - assignee_id
     type: object
   handler.createTaskRequest:
     properties:
@@ -59,6 +87,34 @@ definitions:
       version:
         type: string
     type: object
+  handler.taskResponse:
+    properties:
+      assignee_id:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      project_id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.TaskStatus'
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handler.udpdateStatusRequest:
+    properties:
+      status:
+        $ref: '#/definitions/domain.TaskStatus'
+    required:
+    - status
+    type: object
   handler.userResponse:
     properties:
       email:
@@ -83,6 +139,140 @@ info:
   title: Devboard API
   version: "1.0"
 paths:
+  /api/v1/projects/{id}/tasks:
+    get:
+      description: Retorna todas las tareas de un proyecto
+      parameters:
+      - description: ID del proyecto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.PaginatedResponse-handler_taskResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ProblemDetails'
+      summary: listar tareas del proyecto
+      tags:
+      - tasks
+  /api/v1/tasks:
+    post:
+      consumes:
+      - application/json
+      description: Registra una nueva tarea en el sistema
+      parameters:
+      - description: Datos de la tarea
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.createTaskResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ProblemDetails'
+      summary: Crear tarea
+      tags:
+      - tasks
+  /api/v1/tasks/{id}:
+    get:
+      description: Obtiene una tarea por su ID
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.taskResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ProblemDetails'
+      summary: Obtener tarea por ID
+      tags:
+      - tasks
+  /api/v1/tasks/{id}/assign:
+    put:
+      consumes:
+      - application/json
+      description: asigna una tarea a un miembro del equipo
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID del asignado
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.assignTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.taskResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ProblemDetails'
+      summary: asignar una tarea
+      tags:
+      - tasks
+  /api/v1/tasks/{id}/status:
+    put:
+      consumes:
+      - application/json
+      description: Mueve una tarea a un nuevo estado del tablero
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Nuevo estado
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.udpdateStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.taskResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ProblemDetails'
+      summary: Actualizar estado de tarea
+      tags:
+      - tasks
   /api/v1/users:
     post:
       consumes:
@@ -145,30 +335,4 @@ paths:
       summary: Health check
       tags:
       - system
-  /tasks:
-    post:
-      consumes:
-      - application/json
-      description: Registra una nueva tarea en el sistema
-      parameters:
-      - description: Datos de la tarea
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/handler.createTaskRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/handler.createTaskResponse'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.ProblemDetails'
-      summary: Crear tarea
-      tags:
-      - tasks
 swagger: "2.0"

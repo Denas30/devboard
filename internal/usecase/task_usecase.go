@@ -45,7 +45,12 @@ func (uc *TaskUseCase) CreateTask(ctx context.Context, projectID, title, created
 
 // ListProjectTasks método para crear tarea
 func (uc *TaskUseCase) ListProjectTasks(ctx context.Context, projectID string) ([]*domain.Task, error) {
-	return uc.queries.ListByProject(ctx, projectID)
+	tasks, err := uc.queries.ListByProject(ctx, projectID)
+
+	if err != nil {
+		return nil, fmt.Errorf("listando tareas del proyecto %s: %w", projectID, err)
+	}
+	return tasks, nil
 }
 
 // AssignTask metodo para asignar tarea
@@ -61,6 +66,33 @@ func (uc *TaskUseCase) AssignTask(ctx context.Context, taskID, userID string) (*
 
 	if err := uc.commands.Update(ctx, task); err != nil {
 		return nil, fmt.Errorf("actualizando tarea: %w", err)
+	}
+	return task, nil
+}
+
+// GetTask obtiene una tarea por su ID.
+func (uc *TaskUseCase) GetTask(ctx context.Context, id string) (*domain.Task, error) {
+	task, err := uc.queries.GetByID(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("obteniendo tarea %s: %w", id, err)
+	}
+	return task, nil
+}
+
+// UpdateTaskStatus mueve una tarea a un nuevo estado del tablero
+func (uc *TaskUseCase) UpdateTaskStatus(ctx context.Context, taskID string, newStatus domain.TaskStatus) (*domain.Task, error) {
+	task, err := uc.queries.GetByID(ctx, taskID)
+
+	if err != nil {
+		return nil, fmt.Errorf("obteniendo tarea %s: %w", taskID, err)
+	}
+
+	if err := task.MoveToStatus(newStatus); err != nil {
+		return nil, err
+	}
+
+	if err := uc.commands.Update(ctx, task); err != nil {
+		return nil, fmt.Errorf("actualizando estado de tarea: %w", err)
 	}
 	return task, nil
 }
