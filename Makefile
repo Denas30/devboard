@@ -2,9 +2,9 @@
 APP_NAME=devboard
 MAIN_PATH=./cmd/api
 MIGRATE_PATH=./migrations
-DB_URL=postgresql://postgres:password@localhost:5432/devboard?sslmode=disable
+DB_URL=postgresql://postgres%20%3Co%20tu%20USER%3E:password@localhost:5432/devboard?sslmode=disable
 
-.PHONY: run build test lint migrate-up migrate-down generate tidy help docker-up docker-down docker-logs docs
+.PHONY: run build test lint migrate-create migrate-up migrate-down generate tidy help docker-up docker-down docker-logs docs
 
 ## run: correr la aplicación
 run:
@@ -26,6 +26,10 @@ test:
 lint:
 	golangci-lint run ./...
 
+## migrate-create: crea una nueva migración (OJO para usarlo su uso es: make migrate-create name=create_users)
+migrate-create:
+	migrate create -ext sql -dir $(MIGRATE_PATH) -seq $(name)
+
 ## migrate-up: aplicar todas las migraciones pendientes
 migrate-up:
 	migrate -path $(MIGRATE_PATH) -database "$(DB_URL)" up
@@ -36,6 +40,7 @@ migrate-down:
 
 ## generate: correr go generate en todo el proyecto
 generate:
+	sqlc generate
 	go generate ./...
 
 ## tidy: limpiar y verificar dependencias
